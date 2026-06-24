@@ -1,0 +1,37 @@
+---
+source: rasn-compiler-tests/tests/edge_cases.rs
+description: "\n        Option ::= CHOICE {\n            present  [0] NULL,\n            absent   [1] NULL\n        }\n\n        Container ::= SEQUENCE {\n            value    Option,\n            label    UTF8String OPTIONAL\n        }\n    "
+---
+Generated:
+#[allow(
+    non_camel_case_types,
+    non_snake_case,
+    non_upper_case_globals,
+    unused,
+    clippy::too_many_arguments
+)]
+pub mod test_module {
+    extern crate alloc;
+    use core::borrow::Borrow;
+    use rasn::prelude::*;
+    use std::sync::LazyLock;
+    #[derive(AsnType, Debug, Clone, Decode, Encode, PartialEq, Eq, Hash)]
+    #[rasn(automatic_tags)]
+    pub struct Container {
+        pub value: R_Option,
+        pub label: Option<Utf8String>,
+    }
+    impl Container {
+        pub fn new(value: R_Option, label: Option<Utf8String>) -> Self {
+            Self { value, label }
+        }
+    }
+    #[derive(AsnType, Debug, Clone, Decode, Encode, PartialEq, Eq, Hash)]
+    #[rasn(choice, identifier = "Option")]
+    pub enum R_Option {
+        #[rasn(tag(context, 0))]
+        present(()),
+        #[rasn(tag(context, 1))]
+        absent(()),
+    }
+}

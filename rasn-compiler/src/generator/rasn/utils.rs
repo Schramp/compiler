@@ -1164,6 +1164,11 @@ impl Rasn {
     }
 
     const COPY_DERIVE: &str = "Copy";
+    // rasn's AsnType derive emits bare `Option<_>` (EXTENDED_VARIANTS / EXTENDED_FIELDS consts).
+    // An ASN.1 type named "Option" shadows std::option::Option, breaking those derived impls.
+    // Rename to R_<Name>; format_name_and_common_annotations then adds #[rasn(identifier)]
+    // to preserve the wire identity.
+    const RUST_PRELUDE_TYPES: [&'static str; 1] = ["Option"];
     const RUST_KEYWORDS: [&'static str; 53] = [
         "as",
         "break",
@@ -1272,6 +1277,8 @@ impl Rasn {
             acc
         });
         let name = if Self::RUST_KEYWORDS.contains(&input.as_str()) {
+            String::from("R_") + &input
+        } else if Self::RUST_PRELUDE_TYPES.contains(&input.as_str()) {
             String::from("R_") + &input
         } else {
             input

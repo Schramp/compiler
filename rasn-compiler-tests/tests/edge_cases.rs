@@ -126,3 +126,22 @@ e2e_pdu!(
         LDAPString ::= [UNIVERSAL 4] IMPLICIT UTF8String
     "#
 );
+
+// ASN.1 type named "Option" shadows std::option::Option.  rasn's AsnType derive emits
+// bare Option<_> in EXTENDED_VARIANTS / EXTENDED_FIELDS consts, so the shadow breaks
+// compilation.  Generator renames to R_Option and adds #[rasn(identifier = "Option")] to
+// preserve the wire identity.
+e2e_pdu!(
+    stdlib_name_collision_option,
+    r#"
+        Option ::= CHOICE {
+            present  [0] NULL,
+            absent   [1] NULL
+        }
+
+        Container ::= SEQUENCE {
+            value    Option,
+            label    UTF8String OPTIONAL
+        }
+    "#
+);
